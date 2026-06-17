@@ -631,7 +631,7 @@ function importData(e) {
 async function callClaude(prompt, maxTokens) {
   let res;
   try {
-    res = await fetch('https://api.anthropic.com/v1/messages', {
+    res = await fetch('https://sweet-rice-1b55.humpbackwhale-s1015.workers.dev', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
