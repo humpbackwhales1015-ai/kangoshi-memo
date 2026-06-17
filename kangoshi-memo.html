@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="思考整理">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<title>思考整理メモ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --purple:#534AB7;--purple-l:#7F77DD;--purple-p:#EEEDFE;--purple-d:#3C3489;
+  --teal:#1D9E75;--teal-p:#E1F5EE;
+  --amber:#BA7517;--amber-p:#FAEEDA;
+  --bg:#F2F1F8;--card:#fff;
+  --t1:#1a1a2e;--t2:#5a5a72;--t3:#9999b0;
+  --bd:#e5e4f0;--r:14px;
+}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Yu Gothic UI',sans-serif;
+  background:var(--bg);color:var(--t1);
+  display:flex;flex-direction:column;height:100dvh;
+}
+
+/* HEADER */
+header{
+  background:linear-gradient(135deg,var(--purple) 0%,var(--purple-l) 100%);
+  color:#fff;
+  padding:max(env(safe-area-inset-top),16px) 16px 14px;
+  flex-shrink:0;
+}
+header h1{font-size:17px;font-weight:700;letter-spacing:.3px}
+header p{font-size:11px;opacity:.75;margin-top:2px}
+
+/* MAIN */
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.tab{display:none;padding:14px}
+.tab.active{display:block}
+
+/* NAV */
+nav{
+  background:#fff;border-top:.5px solid var(--bd);
+  display:flex;padding-bottom:env(safe-area-inset-bottom);flex-shrink:0;
+}
+.nb{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:8px 4px 6px;
+  background:none;border:none;cursor:pointer;
+  color:var(--t3);font-size:10px;font-weight:600;gap:3px;
+  -webkit-tap-highlight-color:transparent;font-family:inherit;
+}
+.nb i{font-size:23px}
+.nb.active{color:var(--purple)}
+
+/* CARDS */
+.card{
+  background:var(--card);border-radius:var(--r);
+  padding:14px 15px;margin-bottom:10px;border:.5px solid var(--bd);
+}
+
+/* FORM */
+textarea,input[type=text],input[type=password],select{
+  width:100%;border:1.5px solid var(--bd);border-radius:10px;
+  padding:11px 13px;font-size:15px;font-family:inherit;
+  color:var(--t1);background:#fafafa;outline:none;-webkit-appearance:none;
+}
+textarea:focus,input:focus,select:focus{border-color:var(--purple);background:#fff}
+textarea{resize:none;line-height:1.65}
+textarea::placeholder,input::placeholder{color:var(--t3)}
+
+/* BUTTONS */
+.btn{
+  display:block;width:100%;padding:13px;border-radius:12px;
+  border:none;font-size:15px;font-weight:700;font-family:inherit;
+  cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent;
+  transition:opacity .15s,transform .1s;
+}
+.btn:active{opacity:.8;transform:scale(.98)}
+.btn-p{background:linear-gradient(135deg,var(--purple),var(--purple-l));color:#fff}
+.btn-o{background:#fff;border:1.5px solid var(--bd);color:var(--purple);font-weight:700}
+.btn-sm{padding:8px 14px;font-size:13px;border-radius:9px;width:auto;display:inline-block}
+.btn-g{background:none;border:none;color:var(--t2);font-size:13px;cursor:pointer;padding:6px 10px;font-family:inherit;font-weight:600}
+
+/* MEMO LIST */
+.memo-item{
+  background:#fff;border-radius:var(--r);padding:13px 15px;
+  margin-bottom:8px;border:.5px solid var(--bd);border-left:3px solid var(--purple-l);
+}
+.memo-date{font-size:11px;color:var(--t3);margin-bottom:5px}
+.memo-text{font-size:14px;line-height:1.7;color:var(--t1);word-break:break-all;white-space:pre-wrap}
+.memo-foot{display:flex;justify-content:flex-end;margin-top:8px}
+.btn-del{background:none;border:none;color:#ccc;font-size:20px;cursor:pointer;padding:0 6px;line-height:1}
+.btn-del:active{color:#e57373}
+
+/* SECTION TITLE */
+.stitle{
+  font-size:12px;font-weight:700;color:var(--t3);
+  text-transform:uppercase;letter-spacing:.7px;
+  margin:4px 0 10px;display:flex;align-items:center;justify-content:space-between;
+}
+
+/* RANGE PILLS */
+.rpills{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.rpill{
+  padding:6px 13px;border-radius:20px;border:1.5px solid var(--bd);
+  background:#fff;font-size:12px;font-weight:700;cursor:pointer;
+  color:var(--t2);-webkit-tap-highlight-color:transparent;font-family:inherit;
+}
+.rpill.active{background:var(--purple);border-color:var(--purple);color:#fff}
+
+/* GENERATED TEXTAREA */
+.gen-ta{
+  background:var(--purple-p);border-color:transparent;
+  font-size:14px;min-height:130px;margin-top:10px;
+}
+.gen-ta:focus{border-color:var(--purple);background:#fff}
+
+/* THEME GROUP */
+.theme-group{
+  background:#fff;border-radius:var(--r);margin-bottom:8px;
+  border:.5px solid var(--bd);overflow:hidden;
+}
+.theme-hd{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  padding:12px 15px;cursor:pointer;background:var(--purple-p);
+  -webkit-tap-highlight-color:transparent;
+}
+.theme-name{font-size:14px;font-weight:700;color:var(--purple-d)}
+.theme-summary{font-size:12px;color:var(--purple);margin-top:2px}
+.theme-cnt{font-size:12px;font-weight:700;color:var(--purple);white-space:nowrap;margin-left:8px;margin-top:2px}
+.theme-memos{padding:10px 15px;display:none}
+.theme-memos.open{display:block}
+.theme-mi{
+  font-size:13px;line-height:1.7;color:var(--t2);
+  padding:7px 0;border-bottom:.5px solid var(--bd);word-break:break-all;
+}
+.theme-mi:last-child{border-bottom:none}
+
+/* X POST */
+.xcard{
+  background:#fff;border-radius:var(--r);padding:14px 15px;
+  margin-bottom:10px;border:.5px solid var(--bd);
+}
+.xnum{font-size:11px;font-weight:700;color:var(--purple);margin-bottom:8px}
+.xact{display:flex;gap:8px;margin-top:10px;align-items:center}
+
+/* LOADING */
+.loading{
+  display:flex;align-items:center;gap:8px;font-size:13px;
+  color:var(--t3);padding:16px 0;justify-content:center;
+}
+.dots span{
+  display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:var(--purple-l);animation:db 1.2s infinite;margin:0 2px;
+}
+.dots span:nth-child(2){animation-delay:.2s}
+.dots span:nth-child(3){animation-delay:.4s}
+@keyframes db{0%,80%,100%{transform:scale(.7);opacity:.4}40%{transform:scale(1);opacity:1}}
+
+/* STATUS */
+.s-ok{font-size:11px;color:var(--teal);font-weight:700;margin-top:5px}
+.s-err{font-size:11px;color:#e57373;margin-top:5px}
+.s-info{font-size:11px;color:var(--t3);margin-top:5px}
+
+/* ACTION ROW */
+.act-row{display:flex;gap:8px;margin-top:10px}
+
+/* EMPTY */
+.empty{text-align:center;padding:3rem 1rem;color:var(--t3)}
+.empty-ico{font-size:38px;margin-bottom:10px}
+.empty-txt{font-size:14px}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:calc(env(safe-area-inset-bottom) + 68px);left:50%;
+  transform:translateX(-50%) translateY(16px);
+  background:#1a1a2e;color:#fff;padding:9px 18px;
+  border-radius:20px;font-size:13px;font-weight:600;
+  z-index:999;opacity:0;transition:opacity .2s,transform .2s;
+  white-space:nowrap;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* SETTINGS */
+.set-label{font-size:12px;font-weight:700;color:var(--t2);margin-bottom:7px;display:block}
+.set-row{margin-bottom:14px}
+.set-row:last-child{margin-bottom:0}
+.set-inline{display:flex;gap:8px;align-items:stretch}
+.set-inline input{flex:1;min-width:0}
+
+.divider{height:.5px;background:var(--bd);margin:12px 0}
+
+.badge{
+  display:inline-flex;align-items:center;padding:3px 9px;
+  border-radius:20px;font-size:11px;font-weight:700;
+}
+.badge-teal{background:var(--teal-p);color:var(--teal)}
+.badge-purple{background:var(--purple-p);color:var(--purple-d)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>思考整理メモ</h1>
+  <p>訪問看護ステーション管理者ツール</p>
+</header>
+
+<main>
+
+<!-- ======= TAB: メモ ======= -->
+<div id="tab-memo" class="tab active">
+  <div class="card">
+    <textarea id="memoInput" rows="4" placeholder="気づいたこと、課題、アイデア…なんでも入力"></textarea>
+    <div style="margin-top:10px">
+      <button class="btn btn-p" onclick="addMemo()">＋ メモを追加</button>
+    </div>
+  </div>
+
+  <div class="stitle">
+    <span id="memoCount">メモ一覧</span>
+    <button class="btn-g" onclick="exportData()"><i class="ti ti-download" style="vertical-align:-3px;margin-right:3px"></i>書き出し</button>
+  </div>
+  <div id="memoList"></div>
+</div>
+
+<!-- ======= TAB: 整理 ======= -->
+<div id="tab-seiri" class="tab">
+  <div class="card">
+    <span class="set-label">対象件数</span>
+    <div class="rpills" id="seiriPills">
+      <button class="rpill active" data-n="10" onclick="setPills(this,'seiriPills');seiriRange=10">直近10件</button>
+      <button class="rpill" data-n="30" onclick="setPills(this,'seiriPills');seiriRange=30">直近30件</button>
+      <button class="rpill" data-n="50" onclick="setPills(this,'seiriPills');seiriRange=50">直近50件</button>
+      <button class="rpill" data-n="9999" onclick="setPills(this,'seiriPills');seiriRange=9999">全件</button>
+    </div>
+    <button class="btn btn-p" onclick="runSeiri()">思考を整理する</button>
+    <div id="seiriStatus"></div>
+  </div>
+
+  <div id="seiriResult" style="display:none">
+    <div class="stitle">課題・原因・対策の構造</div>
+    <div class="card">
+      <span class="set-label">生成された構造（直接編集できます）</span>
+      <textarea class="gen-ta" id="seiriText" rows="8"></textarea>
+      <div class="act-row">
+        <button class="btn btn-o btn-sm" onclick="copyText('seiriText')"><i class="ti ti-copy" style="vertical-align:-2px;margin-right:4px"></i>コピー</button>
+        <button class="btn btn-sm badge-teal" style="border:none;font-weight:700;cursor:pointer;font-family:inherit;border-radius:9px;" onclick="learnSeiri()"><i class="ti ti-brain" style="vertical-align:-2px;margin-right:4px"></i>学習して保存</button>
+      </div>
+      <div id="seiriLearnSt"></div>
+    </div>
+
+    <div class="stitle" style="margin-top:4px">テーマ別グルーピング</div>
+    <div id="themeList"></div>
+  </div>
+</div>
+
+<!-- ======= TAB: X投稿 ======= -->
+<div id="tab-x" class="tab">
+  <div class="card">
+    <span class="set-label">対象件数</span>
+    <div class="rpills" id="xPills">
+      <button class="rpill active" data-n="10" onclick="setPills(this,'xPills');xRange=10">直近10件</button>
+      <button class="rpill" data-n="20" onclick="setPills(this,'xPills');xRange=20">直近20件</button>
+      <button class="rpill" data-n="30" onclick="setPills(this,'xPills');xRange=30">直近30件</button>
+    </div>
+    <button class="btn btn-p" onclick="runXPost()">X投稿案を生成</button>
+    <div id="xStatus"></div>
+  </div>
+  <div id="xResult"></div>
+</div>
+
+<!-- ======= TAB: 設定 ======= -->
+<div id="tab-settings" class="tab">
+  <div class="card">
+    <span class="set-label">Claude APIキー</span>
+    <div class="set-inline">
+      <input type="password" id="apiKeyInput" placeholder="sk-ant-...">
+      <button class="btn btn-p btn-sm" onclick="saveApiKey()">保存</button>
+    </div>
+    <div id="apiStatus" class="s-info">未設定</div>
+  </div>
+
+  <div class="card">
+    <div class="set-row">
+      <span class="set-label">データのバックアップ</span>
+      <button class="btn btn-o" onclick="exportData()">JSONで書き出す</button>
+    </div>
+    <div class="divider"></div>
+    <div class="set-row">
+      <span class="set-label">データの読み込み</span>
+      <label class="btn btn-o" style="cursor:pointer">
+        JSONから読み込む
+        <input type="file" accept=".json" style="display:none" onchange="importData(event)">
+      </label>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="set-label">学習データ</span>
+    <div id="learnStats" style="font-size:13px;color:var(--t2);margin-bottom:10px"></div>
+    <button class="btn-g" style="color:#e57373;padding:0;font-weight:700" onclick="clearLearning()">学習データをリセット</button>
+  </div>
+
+  <div class="card">
+    <span class="set-label">iPhoneホーム画面への追加</span>
+    <p style="font-size:13px;color:var(--t2);line-height:1.7">
+      Safariでこのファイルを開き、下部の「共有」ボタン →「ホーム画面に追加」を選ぶとアプリのようにホーム画面に置けます。
+    </p>
+  </div>
+</div>
+
+</main>
+
+<nav>
+  <button class="nb active" id="nav-memo" onclick="showTab('memo')">
+    <i class="ti ti-pencil"></i>メモ
+  </button>
+  <button class="nb" id="nav-seiri" onclick="showTab('seiri')">
+    <i class="ti ti-layout-grid"></i>整理
+  </button>
+  <button class="nb" id="nav-x" onclick="showTab('x')">
+    <i class="ti ti-brand-x"></i>X投稿
+  </button>
+  <button class="nb" id="nav-settings" onclick="showTab('settings')">
+    <i class="ti ti-settings"></i>設定
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────
+let state = { memos: [], learningPairs: [], apiKey: '' };
+let seiriRange = 10;
+let xRange = 10;
+let _seiriOriginal = null;
+let _xOriginals = [];
+
+// ─── INIT ────────────────────────────────────────────
+function init() {
+  try {
+    const s = localStorage.getItem('kangoshi_v2');
+    if (s) state = { ...state, ...JSON.parse(s) };
+  } catch(e) {}
+  if (!Array.isArray(state.memos)) state.memos = [];
+  if (!Array.isArray(state.learningPairs)) state.learningPairs = [];
+  if (state.apiKey) {
+    document.getElementById('apiKeyInput').value = state.apiKey;
+    setApiStatus('ok');
+  }
+  renderMemos();
+  renderLearnStats();
+}
+
+function persist() { localStorage.setItem('kangoshi_v2', JSON.stringify(state)); }
+
+// ─── TABS ─────────────────────────────────────────────
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+}
+
+// ─── MEMO ─────────────────────────────────────────────
+function addMemo() {
+  const text = document.getElementById('memoInput').value.trim();
+  if (!text) { toast('メモを入力してください'); return; }
+  const d = new Date();
+  const date = `${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  state.memos.unshift({ id: Date.now(), text, date });
+  persist();
+  document.getElementById('memoInput').value = '';
+  renderMemos();
+  toast('メモを追加しました');
+}
+
+function deleteMemo(id) {
+  state.memos = state.memos.filter(m => m.id !== id);
+  persist();
+  renderMemos();
+  toast('削除しました');
+}
+
+function renderMemos() {
+  document.getElementById('memoCount').textContent = `メモ一覧（${state.memos.length}件）`;
+  const el = document.getElementById('memoList');
+  if (!state.memos.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-ico">📝</div><div class="empty-txt">まだメモがありません</div></div>';
+    return;
+  }
+  el.innerHTML = state.memos.map(m => `
+    <div class="memo-item">
+      <div class="memo-date">${m.date}</div>
+      <div class="memo-text">${esc(m.text)}</div>
+      <div class="memo-foot"><button class="btn-del" onclick="deleteMemo(${m.id})">×</button></div>
+    </div>
+  `).join('');
+}
+
+// ─── 思考整理 ──────────────────────────────────────────
+function setPills(btn, groupId) {
+  document.querySelectorAll(`#${groupId} .rpill`).forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+async function runSeiri() {
+  if (!state.apiKey) { toast('設定タブでAPIキーを入力してください'); return; }
+  if (!state.memos.length) { toast('メモがありません'); return; }
+
+  const target = state.memos.slice(0, seiriRange);
+  const memoText = target.map((m, i) => `[${i+1}] ${m.date}\n${m.text}`).join('\n\n');
+  const hint = learningHint('seiri');
+
+  setEl('seiriStatus', loading('整理中'));
+  document.getElementById('seiriResult').style.display = 'none';
+  _seiriOriginal = null;
+
+  const prompt = `あなたは訪問看護ステーションの管理者の思考整理パートナーです。
+
+以下のメモを分析し、管理者の組織づくりや運営に関する思考を整理してください。
+
+【メモ ${target.length}件】
+${memoText}
+${hint ? `\n【あなたの過去の文体・修正例】\n${hint}\n` : ''}
+以下のJSON形式のみで回答してください（前後に文章不要）：
+{
+  "structure": "【課題】〇〇\n\n【原因・背景】〇〇\n\n【対策・方向性】〇〇\n\n【今週の思考サマリー】〇〇",
+  "themes": [
+    { "name": "テーマ名（8字以内）", "summary": "要点（40字以内）", "indices": [1,3] }
+  ]
+}`;
+
+  try {
+    const data = await callClaude(prompt, 1200);
+    const raw = data.content[0].text;
+    const json = parseJSON(raw);
+    const structure = json.structure || raw;
+
+    setEl('seiriStatus', '');
+    _seiriOriginal = structure;
+    document.getElementById('seiriText').value = structure;
+    setEl('seiriLearnSt', '');
+
+    const tl = document.getElementById('themeList');
+    if (json.themes?.length) {
+      tl.innerHTML = json.themes.map((t, i) => `
+        <div class="theme-group">
+          <div class="theme-hd" onclick="toggleTheme(${i})">
+            <div>
+              <div class="theme-name">${esc(t.name)}</div>
+              <div class="theme-summary">${esc(t.summary||'')}</div>
+            </div>
+            <div class="theme-cnt">${(t.indices||[]).length}件</div>
+          </div>
+          <div class="theme-memos" id="th-${i}">
+            ${(t.indices||[]).map(idx => {
+              const m = target[idx-1];
+              return m ? `<div class="theme-mi">${esc(m.text)}</div>` : '';
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    } else { tl.innerHTML = ''; }
+
+    document.getElementById('seiriResult').style.display = 'block';
+  } catch(e) {
+    setEl('seiriStatus', `<div class="s-err">⚠ ${esc(e.message)}</div>`);
+  }
+}
+
+function toggleTheme(i) {
+  document.getElementById('th-' + i).classList.toggle('open');
+}
+
+function learnSeiri() {
+  const edited = document.getElementById('seiriText').value.trim();
+  if (!_seiriOriginal) { toast('先に整理を実行してください'); return; }
+  if (edited === _seiriOriginal) { toast('編集内容がありません'); return; }
+  state.learningPairs.push({ type: 'seiri', original: _seiriOriginal, edited, at: new Date().toISOString() });
+  persist();
+  renderLearnStats();
+  setEl('seiriLearnSt', '<div class="s-ok">✓ 学習データに保存しました</div>');
+  toast('学習データに保存しました');
+}
+
+// ─── X投稿 ────────────────────────────────────────────
+async function runXPost() {
+  if (!state.apiKey) { toast('設定タブでAPIキーを入力してください'); return; }
+  if (!state.memos.length) { toast('メモがありません'); return; }
+
+  const target = state.memos.slice(0, xRange);
+  const memoText = target.map((m, i) => `[${i+1}] ${m.text}`).join('\n\n');
+  const hint = learningHint('xpost');
+
+  setEl('xStatus', loading('生成中'));
+  setEl('xResult', '');
+  _xOriginals = [];
+
+  const prompt = `あなたは訪問看護ステーションの管理者のXポスト作成パートナーです。
+
+以下のメモをもとに、Xに投稿できる文章を3本作成してください。
+
+【条件】
+・各投稿140文字以内（ハッシュタグ含む）
+・看護師・介護関係者・一般の方に伝わる言葉で
+・専門用語は噛み砕いて
+・各投稿の最後に関連ハッシュタグを2〜3個
+・3本は内容・切り口が重複しないこと
+${hint ? `\n【あなたの過去の文体・修正例】\n${hint}\n` : ''}
+【メモ ${target.length}件】
+${memoText}
+
+以下のJSON形式のみで回答してください（前後に文章不要）：
+{"posts":["投稿文1","投稿文2","投稿文3"]}`;
+
+  try {
+    const data = await callClaude(prompt, 700);
+    const json = parseJSON(data.content[0].text);
+    const posts = json.posts?.length ? json.posts : [data.content[0].text];
+    _xOriginals = [...posts];
+
+    setEl('xStatus', '');
+    setEl('xResult', posts.map((p, i) => `
+      <div class="xcard">
+        <div class="xnum">投稿案 ${i+1}（${[...p].length}文字）</div>
+        <textarea class="gen-ta" id="xp-${i}" rows="5" oninput="updateCharCount(${i})">${esc(p)}</textarea>
+        <div id="xcc-${i}" style="font-size:11px;color:var(--t3);margin-top:4px;text-align:right">${[...p].length}文字</div>
+        <div class="xact">
+          <button class="btn btn-o btn-sm" onclick="copyXPost(${i})"><i class="ti ti-copy" style="vertical-align:-2px;margin-right:3px"></i>コピー</button>
+          <button class="btn btn-sm badge-teal" style="border:none;font-weight:700;cursor:pointer;font-family:inherit;border-radius:9px;" onclick="learnXPost(${i})"><i class="ti ti-brain" style="vertical-align:-2px;margin-right:3px"></i>学習して保存</button>
+        </div>
+        <div id="xl-${i}"></div>
+      </div>
+    `).join(''));
+  } catch(e) {
+    setEl('xStatus', `<div class="s-err">⚠ ${esc(e.message)}</div>`);
+  }
+}
+
+function updateCharCount(i) {
+  const ta = document.getElementById('xp-' + i);
+  const cnt = [...ta.value].length;
+  const el = document.getElementById('xcc-' + i);
+  el.textContent = cnt + '文字';
+  el.style.color = cnt > 140 ? '#e57373' : 'var(--t3)';
+}
+
+function copyXPost(i) {
+  navigator.clipboard.writeText(document.getElementById('xp-' + i).value)
+    .then(() => toast('コピーしました'));
+}
+
+function learnXPost(i) {
+  const edited = document.getElementById('xp-' + i).value.trim();
+  const original = _xOriginals[i];
+  if (!original) { toast('先に生成を実行してください'); return; }
+  if (edited === original) { toast('編集内容がありません'); return; }
+  state.learningPairs.push({ type: 'xpost', original, edited, at: new Date().toISOString() });
+  persist();
+  renderLearnStats();
+  setEl('xl-' + i, '<div class="s-ok">✓ 学習データに保存しました</div>');
+  toast('学習データに保存しました');
+}
+
+// ─── 設定 ─────────────────────────────────────────────
+function saveApiKey() {
+  const val = document.getElementById('apiKeyInput').value.trim();
+  if (!val) { toast('APIキーを入力してください'); return; }
+  state.apiKey = val;
+  persist();
+  setApiStatus('ok');
+  toast('APIキーを保存しました');
+}
+
+function setApiStatus(type) {
+  const el = document.getElementById('apiStatus');
+  if (type === 'ok') { el.textContent = '✓ 設定済み'; el.className = 's-ok'; }
+  else { el.textContent = '未設定'; el.className = 's-info'; }
+}
+
+function renderLearnStats() {
+  const s = state.learningPairs.filter(p => p.type === 'seiri').length;
+  const x = state.learningPairs.filter(p => p.type === 'xpost').length;
+  setEl('learnStats', `思考整理：${s}件 ／ X投稿：${x}件`);
+}
+
+function clearLearning() {
+  if (!confirm('学習データをリセットしますか？')) return;
+  state.learningPairs = [];
+  persist();
+  renderLearnStats();
+  toast('リセットしました');
+}
+
+// ─── データ管理 ───────────────────────────────────────
+function exportData() {
+  const d = new Date();
+  const name = `kangoshi-memo-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.json`;
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name; a.click();
+  URL.revokeObjectURL(url);
+  toast('書き出しました');
+}
+
+function importData(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!Array.isArray(data.memos)) { toast('形式が正しくありません'); return; }
+      state = { ...state, ...data };
+      persist();
+      renderMemos();
+      renderLearnStats();
+      if (state.apiKey) { document.getElementById('apiKeyInput').value = state.apiKey; setApiStatus('ok'); }
+      toast(`${data.memos.length}件のメモを読み込みました`);
+    } catch { toast('読み込みエラー'); }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+// ─── CLAUDE API ───────────────────────────────────────
+async function callClaude(prompt, maxTokens) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': state.apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-calls': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-haiku-4-5-20251001',
+      max_tokens: maxTokens,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `エラー ${res.status}`);
+  }
+  return res.json();
+}
+
+function learningHint(type) {
+  const pairs = state.learningPairs.filter(p => p.type === type).slice(-3);
+  if (!pairs.length) return '';
+  return pairs.map(p =>
+    `修正前：${p.original.slice(0, 120)}\n修正後：${p.edited.slice(0, 120)}`
+  ).join('\n---\n');
+}
+
+function parseJSON(text) {
+  const m = text.match(/\{[\s\S]*\}/);
+  if (!m) return {};
+  try { return JSON.parse(m[0]); } catch { return {}; }
+}
+
+// ─── UTILS ────────────────────────────────────────────
+function copyText(id) {
+  navigator.clipboard.writeText(document.getElementById(id).value)
+    .then(() => toast('コピーしました'));
+}
+
+function esc(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function pad(n) { return String(n).padStart(2,'0'); }
+
+function setEl(id, html) { document.getElementById(id).innerHTML = html; }
+
+function loading(msg) {
+  return `<div class="loading">${msg} <span class="dots"><span></span><span></span><span></span></span></div>`;
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+init();
+</script>
+</body>
+</html>
